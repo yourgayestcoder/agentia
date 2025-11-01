@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Your New Agent — Mini Chat IA</title>
+<title>Mini Chat IA local — Ressources user-driven</title>
 
 <!-- PDF.js (pour lecture de PDF côté client) -->
 <script src="https://unpkg.com/pdfjs-dist@3.9.179/build/pdf.min.js"></script>
@@ -25,12 +25,11 @@
     display:flex;gap:var(--gap);padding:18px;height:100vh;box-sizing:border-box;
   }
 
-  /* LEFT column */
+  /* Left column (resources) */
   .col-left{
     width:var(--left-w);
-    display:flex;flex-direction:column;gap:12px;transition:all .18s ease;
+    display:flex;flex-direction:column;gap:12px;
   }
-  .col-left.hidden{display:none;width:0;padding:0;margin:0;opacity:0}
   .panel{
     background:var(--card);border-radius:8px;padding:12px;box-shadow:0 1px 4px rgba(10,10,10,0.04);
     overflow:auto;
@@ -38,7 +37,7 @@
   .panel h3{margin:0 0 8px 0;font-size:15px;}
   .add-resource-form{display:flex;flex-direction:column;gap:8px;}
   .row{display:flex;gap:8px;align-items:center;}
-  input[type="text"], textarea {padding:8px;border:1px solid #e5e7eb;border-radius:6px;font-size:14px;width:100%;box-sizing:border-box;}
+  input[type="text"], textarea, select {padding:8px;border:1px solid #e5e7eb;border-radius:6px;font-size:14px;width:100%;box-sizing:border-box;}
   textarea{min-height:80px;resize:vertical;}
   .btn{padding:8px 10px;border-radius:6px;border:0;background:var(--accent);color:white;cursor:pointer;font-weight:600;}
   .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(43,110,246,0.15);}
@@ -50,84 +49,57 @@
   .small{font-size:13px;color:var(--muted)}
   .feedback-block{display:none;padding:8px;border-radius:8px;background:#fff9f6;border:1px solid #ffe6d5}
 
-  /* Tag clouds (no dropdowns) */
-  .tag-cloud{display:flex;flex-wrap:wrap;gap:8px}
-  .tag-item{padding:6px 10px;border-radius:999px;border:1px solid #e6e9ef;background:#fff;cursor:pointer;font-weight:600;font-size:13px}
-  .tag-item.sel{background:var(--accent);color:white;border-color:var(--accent)}
-  .tag-item.ghost{background:transparent;color:var(--muted);border-style:dashed}
-
-  /* RIGHT column & chat */
-  .col-right{width:var(--right-w);display:flex;flex-direction:column;gap:12px;transition:width .18s ease;}
-  .col-right.full{width:100%}
+  /* Right column (chat) */
+  .col-right{width:var(--right-w);display:flex;flex-direction:column;gap:12px;}
   .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .tools-left{display:flex;gap:8px;align-items:center}
-  .tools-right{display:flex;gap:8px;align-items:center}
-  .panel-inline{display:none;padding:8px;border-radius:6px;border:1px solid #e6e9ef;background:#fff}
-
-  .chat-panel{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px;overflow:hidden;position:relative}
-  .messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px}
+  .share-panel{display:none;padding:8px;border-radius:6px;border:1px solid #e6e9ef;background:#fff}
+  .chat-panel{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px;overflow:auto}
+  .messages{display:flex;flex-direction:column;gap:12px}
   .message{max-width:75%;padding:10px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
   .message.user{align-self:flex-end;background:#e6f0ff;color:#03326a}
   .message.agent{align-self:flex-start;background:#f3f4f6;color:#111}
   .message .meta-small{font-size:12px;color:var(--muted);margin-bottom:6px}
-
-  /* controls stuck at bottom of chat-panel volume */
-  .controls-wrapper{position:sticky;bottom:12px;z-index:20;padding-top:8px;background:transparent}
-  .controls{display:flex;gap:8px;align-items:center;padding:12px;background:var(--card);border-radius:8px;box-shadow:0 -3px 12px rgba(10,10,10,0.03);}
-  .topic-cloud{display:flex;gap:8px;flex-wrap:wrap}
+  .controls{display:flex;gap:8px;align-items:center;padding:12px;background:var(--card);border-radius:8px}
+  .topic-select{width:220px}
+  .share-link{display:flex;gap:8px;align-items:center}
+  .suggestions{font-size:13px;color:var(--muted)}
+  .action-buttons{display:flex;gap:8px;margin-top:6px}
   .link-small{font-size:13px;color:var(--accent);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0}
   .rating-row{display:flex;gap:8px;align-items:center}
   .rating-star{cursor:pointer;padding:6px;border-radius:4px;border:1px solid #eee}
   .rating-star.sel{background:#ffedd5;border-color:#ffb86b}
   .transfer-btn{background:#ff4757;color:white}
-
-  /* Modal backdrop */
-  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:60}
-  .modal{background:white;border-radius:8px;padding:16px;max-width:90%;max-height:80%;overflow:auto;box-shadow:0 8px 40px rgba(0,0,0,0.3)}
-  .modal h4{margin:0 0 8px 0}
-  .modal pre{white-space:pre-wrap;word-break:break-word;background:#fafafa;padding:12px;border-radius:6px;border:1px solid #eee;font-size:13px}
-
-  /* small util */
-  .top-left-controls{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .hide-btn{background:#f3f4f6;color:#111;padding:6px 8px;border-radius:6px;border:1px solid #e6e9ef;cursor:pointer}
-
   /* responsive */
   @media (max-width:900px){
     .app{flex-direction:column}
     .col-left,.col-right{width:100%}
-    .messages{padding-bottom:120px}
   }
 </style>
 </head>
 <body>
-<div class="app" id="appRoot">
+<div class="app">
 
-  <!-- LEFT column -->
-  <div class="col-left hidden" id="leftCol">
+  <!-- LEFT: Resources -->
+  <div class="col-left">
     <div class="panel" id="resources-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3 style="margin:0">Ressources</h3>
-        <div class="top-left-controls">
-          <button id="hideLeft" class="hide-btn" title="Masquer la colonne ressources">Masquer</button>
-        </div>
-      </div>
+      <h3>Ressources (ajouter / gérer)</h3>
 
-      <form id="addForm" class="add-resource-form" onsubmit="return false;">
+      <form id="addForm" class="add-resource-form">
         <label class="small">Type</label>
-        <div id="typeTags" class="tag-cloud" role="radiogroup" aria-label="Type de ressource">
-          <div class="tag-item sel" data-value="note">Note</div>
-          <div class="tag-item" data-value="url">Lien (URL)</div>
-          <div class="tag-item" data-value="pdf">Document PDF</div>
-        </div>
+        <select id="resType">
+          <option value="note">Note (texte)</option>
+          <option value="url">Lien (URL)</option>
+          <option value="pdf">Document PDF (upload)</option>
+        </select>
 
         <label class="small">Catégorie</label>
-        <div id="categoryTags" class="tag-cloud" role="radiogroup" aria-label="Catégorie">
-          <div class="tag-item sel" data-value="Help">Help</div>
-          <div class="tag-item" data-value="Knowledge">Knowledge</div>
-          <div class="tag-item" data-value="Process">Process</div>
-          <div class="tag-item" data-value="How to">How to</div>
-          <div class="tag-item" data-value="Other">Other</div>
-        </div>
+        <select id="resCategory">
+          <option>Help</option>
+          <option>Knowledge</option>
+          <option>Process</option>
+          <option>How to</option>
+          <option>Other</option>
+        </select>
 
         <div id="inputNote">
           <label class="small">Titre</label>
@@ -154,7 +126,7 @@
 
       <div id="feedbackInsert" class="feedback-block">
         <strong>Ajouter un item via feedback</strong>
-        <p class="small">Notez l'agent (1-5) et/ou ajoutez une ressource.</p>
+        <p class="small">Notez l'agent (1-5) et éventuellement ajoutez une ressource pour l'améliorer.</p>
         <div class="row">
           <div class="rating-row" id="ratingRow">
             <span class="rating-star" data-v="1">1</span>
@@ -175,172 +147,126 @@
         <!-- resources inserted here -->
       </div>
     </div>
+
+    <!-- placeholder for other left-side content if needed -->
   </div>
 
-  <!-- RIGHT column -->
-  <div class="col-right full" id="rightCol">
+  <!-- RIGHT: Chat -->
+  <div class="col-right">
     <div class="topbar">
-      <div class="tools-left" style="align-items:center;gap:12px">
-        <h3 id="agentTitle" style="margin:0">Your New Agent</h3>
+      <div style="display:flex;align-items:center;gap:8px">
+        <h3 style="margin:0">Mini Chat IA (local)</h3>
+        <div class="suggestions small">Répond uniquement depuis les ressources ajoutées.</div>
       </div>
 
-      <div class="tools-right">
-        <button id="modifyBtn" class="btn ghost" title="Afficher la colonne Ressources">Modifier</button>
+      <div style="display:flex;gap:8px;align-items:center">
         <button id="shareBtn" class="btn ghost">Partager</button>
-        <button id="settingsBtn" class="btn ghost">Réglages</button>
-        <button id="subscriptionBtn" class="btn ghost">Abonnement</button>
-        <button id="resetChatTop" class="btn ghost" title="Réinitialiser la discussion">Réinitialiser</button>
       </div>
     </div>
 
-    <!-- panels -->
-    <div class="panel-inline" id="sharePanel">
+    <div class="share-panel panel" id="sharePanel">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div><strong>Lien de partage (temporaire)</strong></div>
         <div><button id="closeShare" class="btn ghost">Fermer</button></div>
       </div>
       <p class="small" style="margin-top:8px">Copiez ce lien pour partager : </p>
       <div style="display:flex;gap:8px;align-items:center">
-        <input id="shareLink" readonly type="text" value="https://example.local/agent/xxxx" style="flex:1"/>
+        <input id="shareLink" readonly type="text" value="https://example.local/agent/1234" />
         <button id="copyShare" class="btn">Copier</button>
       </div>
     </div>
 
-    <div class="panel-inline" id="settingsPanel">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Réglages de l'agent</strong></div>
-        <div><button id="closeSettings" class="btn ghost">Fermer</button></div>
+    <div class="panel chat-panel">
+      <div class="messages" id="messages">
+        <!-- messages -->
       </div>
-      <div style="margin-top:8px">
-        <label class="small">Nom de l'agent</label>
-        <input id="agentName" placeholder="Nom de l'agent" type="text" value="Your New Agent"/>
 
-        <label class="small" style="margin-top:8px">Style</label>
-        <div id="styleTags" class="tag-cloud" role="radiogroup" aria-label="Style agent">
-          <div class="tag-item sel" data-value="Bronze">Bronze</div>
-          <div class="tag-item" data-value="Ice">Ice</div>
-          <div class="tag-item" data-value="Plant">Plant</div>
-        </div>
+      <div class="controls" role="region" aria-label="Saisie de message">
+        <input id="queryInput" type="text" placeholder="Posez votre question..." style="flex:1;padding:8px;border-radius:6px;border:1px solid #e6e9ef"/>
+        <select id="topicSelect" class="topic-select">
+          <option value="">-- Topic (optionnel) --</option>
+          <option>Help</option>
+          <option>Knowledge</option>
+          <option>Process</option>
+          <option>How to</option>
+          <option>Other</option>
+        </select>
+        <button id="sendBtn" class="btn">Envoyer</button>
+      </div>
 
-        <label class="small" style="margin-top:8px">Type</label>
-        <div id="typeAgentTags" class="tag-cloud" role="radiogroup" aria-label="Type agent">
-          <div class="tag-item sel" data-value="Interne">Agent Interne</div>
-          <div class="tag-item" data-value="Public">Agent Public</div>
-        </div>
-
-        <div style="margin-top:8px" class="small">Paramètres locaux (persist via localStorage possible).</div>
-        <div style="margin-top:8px;display:flex;gap:8px">
-          <button id="saveSettings" class="btn">Sauvegarder</button>
-        </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+        <button id="clearChat" class="btn ghost">Réinitialiser discussion</button>
       </div>
     </div>
-
-    <div class="panel-inline" id="subscriptionPanel">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Abonnement</strong></div>
-        <div><button id="closeSubscription" class="btn ghost">Fermer</button></div>
-      </div>
-      <div style="margin-top:8px">
-        <p class="small">Statut : <strong id="subStatus">Free (mock)</strong></p>
-        <p class="small">Renouvellement : <strong id="subRenew">2025-12-01</strong></p>
-        <p class="small">Plan : <strong id="subPlan">Dev</strong></p>
-        <div style="margin-top:12px">
-          <button id="upgradeBtn" class="btn">Voir options</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Chat panel -->
-    <div class="panel chat-panel" id="chatPanel">
-      <div class="messages" id="messages" aria-live="polite">
-        <!-- messages go here -->
-      </div>
-
-      <!-- sticky controls wrapper at bottom of chat-panel -->
-      <div class="controls-wrapper">
-        <div class="controls" role="region" aria-label="Saisie de message">
-          <input id="queryInput" type="text" placeholder="Posez votre question..." style="flex:1;padding:8px;border-radius:6px;border:1px solid #e6e9ef"/>
-          <div style="display:flex;flex-direction:column;gap:6px;min-width:260px">
-            <div class="small">Topic (optionnel)</div>
-            <div id="topicCloud" class="topic-cloud">
-              <div class="tag-item sel" data-value="">Aucun</div>
-              <div class="tag-item" data-value="Help">Help</div>
-              <div class="tag-item" data-value="Knowledge">Knowledge</div>
-              <div class="tag-item" data-value="Process">Process</div>
-              <div class="tag-item" data-value="How to">How to</div>
-              <div class="tag-item" data-value="Other">Other</div>
-            </div>
-          </div>
-          <button id="sendBtn" class="btn">Envoyer</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal to display full resource -->
-<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-hidden="true">
-  <div class="modal" id="modalContent">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h4 id="modalTitle">Source</h4>
-      <button id="closeModal" class="btn ghost">Fermer</button>
-    </div>
-    <pre id="modalBody"></pre>
   </div>
 </div>
 
 <script>
-/* PDF worker */
+/*
+  Mini chat IA local:
+  - Stocke ressources (notes, URL, PDF text) en mémoire (session).
+  - Indexe à la volée en phrases.
+  - Recherche par similarité TF simple (bag-of-words + cosine-ish).
+  - Assemble réponse à partir des phrases les plus pertinentes (maxTokens).
+  - Si score trop bas => renvoie message "Je n'ai pas la réponse..." + boutons.
+
+  Limitations :
+  - Recherche basique (pas d'embeddings réels).
+  - URL fetching dépend du CORS du site.
+  - PDF parsing via PDF.js (peut être lent selon taille).
+*/
+
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com/pdfjs-dist@3.9.179/build/pdf.worker.min.js';
 
-/* ---------- state ---------- */
+/* ---------- stockage en mémoire ---------- */
 const state = {
-  resources: [], // no demo resources
-  inverted: {},
-  messages: [],
-  resourceCounter: 0,
-  settings: {
-    name: 'Your New Agent',
-    style: 'Bronze',
-    type: 'Interne'
-  },
-  ui: {
-    selectedType: 'note',
-    selectedCategory: 'Help',
-    selectedTopic: '',
-    leftVisible: false // left hidden by default
-  }
+  resources: [], // {id, type, title, category, rawText, meta:{url,fileName}, sentences: [{text, tokens, tf}]}
+  inverted: {}, // for optional use
+  messages: [], // chat messages [{role:'user'|'agent',text,ts}]
+  resourceCounter: 0
 };
 
-/* ---------- text utils ---------- */
-function normalizeText(s){ return (s||'').trim().replace(/\s+/g,' ').toLowerCase(); }
-function tokenize(s){ return normalizeText(s).split(/[^a-z0-9àâäéèêëîïôöùûüç'-]+/).filter(t=>t && t.length>1); }
-function sentenceSplit(text){ const raw = (text||'').replace(/\r/g,' ').replace(/\n/g,' ').replace(/\s+/g,' '); const parts = raw.split(/(?<=[.?!])\s+/g); return parts.map(p=>p.trim()).filter(p=>p.length>10); }
-function buildTf(tokens){ const tf={}; tokens.forEach(t=>tf[t]=(tf[t]||0)+1); const L = tokens.length || 1; Object.keys(tf).forEach(k=>tf[k]=tf[k]/L); return tf; }
-function scoreTf(tfQ, tfDoc){ let dot=0,normQ=0,normD=0; for(const k in tfQ) normQ+=tfQ[k]*tfQ[k]; for(const k in tfDoc) normD+=tfDoc[k]*tfDoc[k]; for(const k in tfQ) if(tfDoc[k]) dot+=tfQ[k]*tfDoc[k]; if(normQ===0||normD===0) return 0; return dot/(Math.sqrt(normQ)*Math.sqrt(normD)); }
+/* ---------- utilitaires texte/simple tokenizer ---------- */
+function normalizeText(s){
+  return s.trim().replace(/\s+/g,' ').toLowerCase();
+}
+function tokenize(s){
+  // simple split on non-word, remove tiny tokens
+  return normalizeText(s).split(/[^a-z0-9àâäéèêëîïôöùûüç'-]+/).filter(t=>t && t.length>1);
+}
+function sentenceSplit(text){
+  // naive split by punctuation.
+  const raw = text.replace(/\r/g,' ').replace(/\n/g,' ').replace(/\s+/g,' ');
+  const parts = raw.split(/(?<=[.?!])\s+/g);
+  return parts.map(p=>p.trim()).filter(p=>p.length>10); // ignore very short
+}
 
-/* ---------- helpers ---------- */
-function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
-function setupTagCloud(containerId, initialValue, onChange){
-  const cont = document.getElementById(containerId);
-  if(!cont) return;
-  cont.querySelectorAll('.tag-item').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      cont.querySelectorAll('.tag-item').forEach(s=>s.classList.remove('sel'));
-      el.classList.add('sel');
-      const val = el.dataset.value;
-      onChange && onChange(val);
-    });
-  });
-  // initial selection if exists
-  const sel = cont.querySelector(`.tag-item[data-value="${initialValue}"]`);
-  if(sel){
-    cont.querySelectorAll('.tag-item').forEach(s=>s.classList.remove('sel'));
-    sel.classList.add('sel');
+/* build TF map for tokens */
+function buildTf(tokens){
+  const tf = {};
+  tokens.forEach(t=>tf[t]=(tf[t]||0)+1);
+  // optionally normalize by length
+  const L = tokens.length || 1;
+  Object.keys(tf).forEach(k=>tf[k]=tf[k]/L);
+  return tf;
+}
+
+/* cosine-like score between two tf maps */
+function scoreTf(tfQ, tfDoc){
+  // compute dot product of matching tokens
+  let dot = 0;
+  let normQ = 0, normD = 0;
+  for(const k in tfQ){ normQ += tfQ[k]*tfQ[k]; }
+  for(const k in tfDoc){ normD += tfDoc[k]*tfDoc[k]; }
+  for(const k in tfQ){
+    if(tfDoc[k]) dot += tfQ[k]*tfDoc[k];
   }
+  if(normQ===0 || normD===0) return 0;
+  return dot / (Math.sqrt(normQ)*Math.sqrt(normD));
 }
 
 /* ---------- resource management ---------- */
+
 function renderResources(){
   const cont = document.getElementById('resourceList');
   cont.innerHTML = '';
@@ -349,16 +275,16 @@ function renderResources(){
     div.className = 'resource-item';
     div.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px">
-        <div style="display:flex;flex-direction:column;flex:1">
+        <div style="display:flex;flex-direction:column">
           <strong>${escapeHtml(r.title || (r.type==='url'?r.meta.url:r.type.toUpperCase()))}</strong>
           <div class="meta">
             <span class="tag">${r.category}</span>
             <span>${r.type.toUpperCase()}</span>
             <span>${r.meta && r.meta.fileName?escapeHtml(r.meta.fileName):''}</span>
+            <div class="resource-controls">
+              <button class="btn ghost" data-id="${r.id}" data-action="delete">Supprimer</button>
+            </div>
           </div>
-        </div>
-        <div class="resource-controls">
-          <button class="btn ghost" data-id="${r.id}" data-action="delete">Supprimer</button>
         </div>
       </div>
       <div class="small">${escapeHtml(r.rawText.substring(0,300))}${r.rawText.length>300?'...':''}</div>
@@ -371,28 +297,51 @@ function renderResources(){
   });
 }
 
+/* escape helper */
+function escapeHtml(s){
+  if(!s) return '';
+  return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+
 function addResource({type, title, category, rawText, meta}){
   const id = 'r'+(++state.resourceCounter);
-  const sentences = sentenceSplit(rawText || '').map(s=>{ const tokens = tokenize(s); return {text:s, tokens, tf: buildTf(tokens)}; }).filter(x=>x.tokens.length>0);
-  const resource = {id,type,title: title || (type==='url'?meta.url:type),category,rawText,meta,sentences};
+  const sentences = sentenceSplit(rawText || '').map(s=>{
+    const tokens = tokenize(s);
+    return {text:s, tokens, tf: buildTf(tokens)};
+  }).filter(x=>x.tokens.length>0);
+  const resource = {id,type,title,category,rawText,meta,sentences};
   state.resources.push(resource);
-  // index tokens
-  resource.sentences.forEach(s=>s.tokens.forEach(t=>{ if(!state.inverted[t]) state.inverted[t]=new Set(); state.inverted[t].add(resource.id); }));
   renderResources();
+  indexInverted(resource);
   return resource;
 }
-function deleteResource(id){ state.resources = state.resources.filter(r=>r.id!==id); renderResources(); }
 
-/* fetch URL / read PDF */
+function deleteResource(id){
+  state.resources = state.resources.filter(r=>r.id!==id);
+  renderResources();
+}
+
+/* Optional inverted index - simple token to resource ids */
+function indexInverted(resource){
+  resource.sentences.forEach(s=>{
+    s.tokens.forEach(t=>{
+      if(!state.inverted[t]) state.inverted[t]=new Set();
+      state.inverted[t].add(resource.id);
+    });
+  });
+}
+
+/* Try fetch URL and extract basic text (CORS permitting) */
 async function fetchUrlText(url){
   try{
     const resp = await fetch(url, {mode:'cors'});
     const ct = resp.headers.get('content-type') || '';
     if(ct.includes('text/html')){
       const html = await resp.text();
+      // naive text extraction: strip tags
       const cleaned = html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'');
       const text = cleaned.replace(/<\/?[^>]+(>|$)/g, ' ').replace(/\s+/g,' ');
-      return text.substring(0,20000);
+      return text.substring(0,20000); // limit
     } else {
       return `Contenu non-HTML récupéré depuis ${url} (type: ${ct}).`;
     }
@@ -400,6 +349,8 @@ async function fetchUrlText(url){
     return `ERREUR_FETCH: impossible de récupérer (CORS ou réseau) : ${e.message||e}`;
   }
 }
+
+/* Read PDF file using PDF.js */
 async function readPdfFile(file){
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({data:arrayBuffer}).promise;
@@ -410,46 +361,32 @@ async function readPdfFile(file){
       const txt = await page.getTextContent();
       const t = txt.items.map(it => it.str).join(' ');
       fullText += t + ' ';
-    }catch(err){ console.warn('pdf page read error',err); }
+    }catch(err){
+      console.warn('pdf page read error',err);
+    }
   }
   return fullText;
 }
 
 /* ---------- chat & retrieval ---------- */
+
 function appendMessage(role, text, meta = {}) {
   const messagesDiv = document.getElementById('messages');
   const el = document.createElement('div');
   el.className = 'message ' + (role==='user'?'user':'agent');
   const timeS = new Date().toLocaleTimeString();
-  el.innerHTML = `<div class="meta-small">${role==='user'?'Vous':'${state.settings.name}'} · ${timeS}</div><div class="msg-body">${escapeHtml(text).replace(/\n/g,'<br>')}</div>`;
+  el.innerHTML = `<div class="meta-small">${role==='user'?'Vous':'Agent IA'} · ${timeS}</div><div>${escapeHtml(text).replace(/\n/g,'<br>')}</div>`;
 
+  // if agent: add feedback small link & transfer buttons if needed.
   if(role==='agent'){
     const actions = document.createElement('div');
     actions.style.marginTop = '8px';
     actions.innerHTML = `<button class="link-small" data-action="feedback">Give feedback and improve accuracy</button>
                          <button class="link-small" data-action="transfer" style="margin-left:8px">Transfer to a human</button>`;
     el.appendChild(actions);
+    // attach events
     actions.querySelector('[data-action="feedback"]').addEventListener('click',()=>openFeedbackBlock());
     actions.querySelector('[data-action="transfer"]').addEventListener('click',()=>transferToHuman());
-
-    const uniq = meta.resources ? Array.from(new Set(meta.resources)) : [];
-    if(uniq.length){
-      const sr = document.createElement('div');
-      sr.style.marginTop='8px';
-      sr.innerHTML = '<div class="small">Sources citées :</div>';
-      const list = document.createElement('div');
-      list.style.display='flex'; list.style.gap='8px'; list.style.flexWrap='wrap'; list.style.marginTop='6px';
-      uniq.forEach(rid=>{
-        const r = state.resources.find(x=>x.id===rid);
-        const btn = document.createElement('button');
-        btn.className='tag-item';
-        btn.textContent = r ? (r.title || r.type) : rid;
-        btn.addEventListener('click', ()=> openModalForResource(rid));
-        list.appendChild(btn);
-      });
-      sr.appendChild(list);
-      el.appendChild(sr);
-    }
   }
 
   messagesDiv.appendChild(el);
@@ -457,11 +394,13 @@ function appendMessage(role, text, meta = {}) {
   state.messages.push({role,text,meta,ts:Date.now()});
 }
 
+/* retrieval: given question, return assembled answer from resources */
 function retrieveAnswer(question, chosenTopic){
   const qnorm = normalizeText(question || '');
   const qtokens = tokenize(qnorm);
   const qtf = buildTf(qtokens);
 
+  // Candidate sentences: gather from all resources (topic is only advisory)
   const candidates = [];
   state.resources.forEach(res=>{
     res.sentences.forEach(s=>{
@@ -470,18 +409,24 @@ function retrieveAnswer(question, chosenTopic){
     });
   });
 
+  // sort by score desc
   candidates.sort((a,b)=>b.score - a.score);
-  const top = candidates.slice(0,18).filter(c=>c.score>0);
+
+  // combine top N sentences with non-duplicated resource context
+  const top = candidates.slice(0,14).filter(c=>c.score>0);
   const bestScore = top.length?top[0].score:0;
-  const threshold = 0.06;
+
+  // compute a simple threshold (empirical)
+  const threshold = 0.06; // small, tuneable
   if(bestScore < threshold){
-    return {found:false, bestScore, snippets: [], resources: []};
+    return {found:false, bestScore, snippets: []};
   }
 
+  // group and pick best per resource, but keep top overall
   const used = new Set();
   const snippets = [];
   for(const c of top){
-    if(snippets.length>=8) break;
+    if(snippets.length>=6) break;
     const key = c.resource.id + '||' + c.text.slice(0,30);
     if(!used.has(key)){
       snippets.push({text:c.text, score:c.score, resource:c.resource});
@@ -489,136 +434,93 @@ function retrieveAnswer(question, chosenTopic){
     }
   }
 
-  const resourceIds = [...new Set(snippets.map(s=>s.resource.id))];
-
+  // build an answer: start with an intro referencing topic choice (advisory)
   let answer = '';
   if(chosenTopic){
     answer += `Contexte (topic demandé: ${chosenTopic}). Réponse basée sur les ressources fournies :\n\n`;
   } else {
     answer += `Réponse basée uniquement sur les ressources disponibles :\n\n`;
   }
-  snippets.forEach((s,i)=>{ answer += `- ${s.text}\n`; });
-  answer += `\nSources citées : ${resourceIds.map(id=> { const r = state.resources.find(x=>x.id===id); return r ? (r.title || r.type) : id; }).join('; ')}.`;
+  snippets.forEach((s, i)=>{
+    answer += `- (${s.resource.title || s.resource.type}) ${s.text}\n`;
+  });
 
-  return {found:true, bestScore, snippets, answer, resources: resourceIds};
+  // add citation-like cues
+  answer += `\nSources citées : ${[...new Set(snippets.map(s=>s.resource.title || s.resource.type))].join('; ')}.`;
+  return {found:true, bestScore, snippets, answer};
 }
 
-/* ---------- handlers ---------- */
+/* sendHandler */
 async function handleSend(){
-  const qEl = document.getElementById('queryInput');
-  const q = qEl.value.trim();
-  const topic = state.ui.selectedTopic;
+  const q = document.getElementById('queryInput').value.trim();
+  const topic = document.getElementById('topicSelect').value;
   if(!q) return;
   appendMessage('user', q);
-  qEl.value = '';
+  document.getElementById('queryInput').value = '';
+
+  // simulate processing (synchronous)
   const res = retrieveAnswer(q, topic);
   if(!res.found){
     const noResp = "Il semble que je n’ai pas la réponse à cette information.";
     appendMessage('agent', noResp);
+    // below: add action buttons (already added by appendMessage)
     return;
   }
-  appendMessage('agent', res.answer, {resources: res.resources});
+  appendMessage('agent', res.answer);
 }
 
 /* feedback & transfer */
-function openFeedbackBlock(){ document.getElementById('feedbackInsert').style.display='block'; document.getElementById('resources-panel').scrollTop = 0; }
-function closeFeedbackBlock(){ document.getElementById('feedbackInsert').style.display='none'; document.getElementById('feedbackNewResource').value=''; document.querySelectorAll('#ratingRow .rating-star').forEach(s=>s.classList.remove('sel')); }
-function transferToHuman(){ appendMessage('agent', "Transfert demandé : un humain va être contacté (simulation)."); }
+function openFeedbackBlock(){
+  const fb = document.getElementById('feedbackInsert');
+  fb.style.display = 'block';
+  // scroll left column to top
+  document.getElementById('resources-panel').scrollTop = 0;
+}
+function closeFeedbackBlock(){
+  const fb = document.getElementById('feedbackInsert');
+  fb.style.display = 'none';
+  // clear fields
+  document.getElementById('feedbackNewResource').value = '';
+  const stars = document.querySelectorAll('#ratingRow .rating-star');
+  stars.forEach(s=>s.classList.remove('sel'));
+}
+function transferToHuman(){
+  // simple behaviour: append a message with "transfert"
+  appendMessage('agent', "Transfert demandé : un humain va être contacté (simulation). Merci d'indiquer vos coordonnées dans une vraie implémentation.");
+}
 
-/* ---------- UI wiring ---------- */
-setupTagCloud('typeTags', state.ui.selectedType, (v)=> {
-  state.ui.selectedType = v;
+/* ---------- events ---------- */
+
+document.getElementById('resType').addEventListener('change', (e)=>{
+  const v = e.target.value;
   document.getElementById('inputNote').style.display = v==='note'?'block':'none';
   document.getElementById('inputUrl').style.display = v==='url'?'block':'none';
   document.getElementById('inputPdf').style.display = v==='pdf'?'block':'none';
 });
-setupTagCloud('categoryTags', state.ui.selectedCategory, (v)=> state.ui.selectedCategory = v);
-setupTagCloud('topicCloud', state.ui.selectedTopic || '', (v)=> state.ui.selectedTopic = v);
-setupTagCloud('styleTags', state.settings.style, (v)=> state.settings.style=v);
-setupTagCloud('typeAgentTags', state.settings.type, (v)=> state.settings.type=v);
 
-/* Panels show/hide utilities */
-const sharePanel = document.getElementById('sharePanel');
-const settingsPanel = document.getElementById('settingsPanel');
-const subscriptionPanel = document.getElementById('subscriptionPanel');
-
-document.getElementById('shareBtn').addEventListener('click', ()=>{
-  sharePanel.style.display = sharePanel.style.display==='block' ? 'none' : 'block';
-  settingsPanel.style.display = 'none';
-  subscriptionPanel.style.display = 'none';
-});
-document.getElementById('closeShare').addEventListener('click', ()=> sharePanel.style.display='none');
-document.getElementById('copyShare').addEventListener('click', ()=> { const link = document.getElementById('shareLink'); link.select(); link.setSelectionRange(0,99999); document.execCommand('copy'); alert('Lien copié.'); });
-
-document.getElementById('settingsBtn').addEventListener('click', ()=>{
-  settingsPanel.style.display = settingsPanel.style.display==='block' ? 'none' : 'block';
-  sharePanel.style.display = 'none';
-  subscriptionPanel.style.display = 'none';
-  document.getElementById('agentName').value = state.settings.name;
-});
-document.getElementById('closeSettings').addEventListener('click', ()=> { state.settings.name = document.getElementById('agentName').value || state.settings.name; document.getElementById('agentTitle').textContent = state.settings.name; settingsPanel.style.display='none'; });
-
-document.getElementById('subscriptionBtn').addEventListener('click', ()=>{
-  subscriptionPanel.style.display = subscriptionPanel.style.display==='block' ? 'none' : 'block';
-  sharePanel.style.display = 'none';
-  settingsPanel.style.display = 'none';
-});
-document.getElementById('closeSubscription').addEventListener('click', ()=> subscriptionPanel.style.display='none');
-document.getElementById('upgradeBtn').addEventListener('click', ()=> alert('Mock: options de mise à niveau (non implémentées).'));
-
-/* Reset chat on top bar */
-document.getElementById('resetChatTop').addEventListener('click', ()=>{
-  if(confirm('Réinitialiser la discussion ?')){
-    document.getElementById('messages').innerHTML = '';
-    state.messages = [];
-  }
-});
-
-/* modify button to show left column */
-const leftCol = document.getElementById('leftCol');
-const rightCol = document.getElementById('rightCol');
-const modifyBtn = document.getElementById('modifyBtn');
-const hideLeftBtn = document.getElementById('hideLeft');
-
-function showLeft(){
-  state.ui.leftVisible = true;
-  leftCol.classList.remove('hidden');
-  rightCol.classList.remove('full');
-  modifyBtn.style.display = 'none';
-}
-function hideLeft(){
-  state.ui.leftVisible = false;
-  leftCol.classList.add('hidden');
-  rightCol.classList.add('full');
-  modifyBtn.style.display = 'inline-block';
-}
-
-/* initial state: left hidden by default */
-hideLeft();
-
-modifyBtn.addEventListener('click', ()=> showLeft());
-hideLeftBtn.addEventListener('click', ()=> hideLeft());
-
-/* Add resource */
 document.getElementById('addResBtn').addEventListener('click', async ()=>{
-  const type = state.ui.selectedType;
-  const category = state.ui.selectedCategory;
+  const type = document.getElementById('resType').value;
+  const category = document.getElementById('resCategory').value;
   const title = document.getElementById('resTitle').value || '';
   if(type==='note'){
     const content = document.getElementById('resContent').value || '';
     if(!content.trim()){ alert('Veuillez ajouter du texte.'); return; }
     addResource({type:'note', title, category, rawText:content, meta:{}});
-    document.getElementById('resContent').value = ''; document.getElementById('resTitle').value = '';
+    // clear
+    document.getElementById('resContent').value = '';
+    document.getElementById('resTitle').value = '';
   } else if(type==='url'){
     const url = document.getElementById('resUrl').value.trim();
     if(!url){ alert('URL manquante'); return; }
     const stubTitle = title || url;
+    // attempt fetch
     const placeholder = addResource({type:'url', title:stubTitle, category, rawText:`(récupération en cours: ${url})`, meta:{url}});
     try{
       const text = await fetchUrlText(url);
+      // update resource
       placeholder.rawText = text;
       placeholder.sentences = sentenceSplit(text).map(s=>({text:s,tokens:tokenize(s),tf:buildTf(tokenize(s))}));
-      placeholder.sentences.forEach(s=>s.tokens.forEach(t=>{ if(!state.inverted[t]) state.inverted[t]=new Set(); state.inverted[t].add(placeholder.id); }));
+      indexInverted(placeholder);
       renderResources();
     }catch(err){
       placeholder.rawText = `Erreur lors de la récupération: ${err.message||err}`;
@@ -635,7 +537,7 @@ document.getElementById('addResBtn').addEventListener('click', async ()=>{
       const text = await readPdfFile(file);
       stub.rawText = text || '(PDF sans texte détectable)';
       stub.sentences = sentenceSplit(stub.rawText).map(s=>({text:s,tokens:tokenize(s),tf:buildTf(tokenize(s))}));
-      stub.sentences.forEach(s=>s.tokens.forEach(t=>{ if(!state.inverted[t]) state.inverted[t]=new Set(); state.inverted[t].add(stub.id); }));
+      indexInverted(stub);
       renderResources();
     }catch(err){
       stub.rawText = `ERREUR lecture PDF : ${err.message||err}`;
@@ -651,49 +553,116 @@ document.getElementById('resourceList').addEventListener('click', (e)=>{
   if(!btn) return;
   const id = btn.dataset.id;
   const action = btn.dataset.action;
-  if(action==='delete') { if(confirm('Supprimer cette ressource ?')) deleteResource(id); }
-  else if(action==='view'){ openModalForResource(id); }
-  else if(action==='export'){ const r = state.resources.find(x=>x.id===id); if(!r) return; const blob = new Blob([r.rawText], {type:'text/plain;charset=utf-8'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = (r.title||r.id)+'.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+  if(action==='delete') {
+    if(confirm('Supprimer cette ressource ?')) deleteResource(id);
+  } else if(action==='view'){
+    const r = state.resources.find(x=>x.id===id);
+    if(!r) return;
+    alert(`Contenu intégral (${r.title}):\n\n` + r.rawText.slice(0,5000));
+  } else if(action==='export'){
+    const r = state.resources.find(x=>x.id===id);
+    if(!r) return;
+    // download as txt
+    const blob = new Blob([r.rawText], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = (r.title||r.id)+'.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
 });
 
 /* clear form */
-document.getElementById('clearResBtn').addEventListener('click', ()=> { document.getElementById('resTitle').value = ''; document.getElementById('resContent').value = ''; document.getElementById('resUrl').value = ''; document.getElementById('resPdfFile').value = ''; });
+document.getElementById('clearResBtn').addEventListener('click', ()=>{
+  document.getElementById('resTitle').value = '';
+  document.getElementById('resContent').value = '';
+  document.getElementById('resUrl').value = '';
+  document.getElementById('resPdfFile').value = '';
+});
 
 /* send and enter */
 document.getElementById('sendBtn').addEventListener('click', handleSend);
-document.getElementById('queryInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); handleSend(); }});
-
-/* feedback block handlers */
-document.querySelectorAll('#ratingRow .rating-star').forEach(el=>{ el.addEventListener('click', (ev)=>{ const v = parseInt(el.dataset.v,10); document.querySelectorAll('#ratingRow .rating-star').forEach(s=>s.classList.toggle('sel', parseInt(s.dataset.v,10) <= v)); el.dataset.selected = v; }); });
-document.getElementById('saveFeedbackRes').addEventListener('click', ()=>{ const ratingEl = Array.from(document.querySelectorAll('#ratingRow .rating-star')).find(s=>s.classList.contains('sel')); const rating = ratingEl ? parseInt(ratingEl.dataset.v,10) : null; const content = document.getElementById('feedbackNewResource').value.trim(); if(!rating && !content){ if(!confirm('Vous n\\'avez pas donné de note ni ajouté de ressource. Continuer ?')) return; } if(content){ addResource({type:'note', title:'Feedback resource', category:'Other', rawText:content, meta:{via:'feedback'}}); } closeFeedbackBlock(); alert('Merci pour votre feedback !'); });
-document.getElementById('cancelFeedback').addEventListener('click', ()=>closeFeedbackBlock());
-
-/* modal handling */
-function openModalForResource(id){
-  const r = state.resources.find(x=>x.id===id);
-  if(!r) return;
-  document.getElementById('modalTitle').textContent = `${r.title || r.type} — ${r.category}`;
-  document.getElementById('modalBody').textContent = r.rawText || '(vide)';
-  const mb = document.getElementById('modalBackdrop');
-  mb.style.display = 'flex';
-  mb.setAttribute('aria-hidden','false');
-}
-document.getElementById('closeModal').addEventListener('click', ()=>{ const mb = document.getElementById('modalBackdrop'); mb.style.display = 'none'; mb.setAttribute('aria-hidden','true'); });
-document.getElementById('modalBackdrop').addEventListener('click', (e)=>{ if(e.target === document.getElementById('modalBackdrop')) document.getElementById('modalBackdrop').style.display = 'none'; });
-
-/* Save settings */
-document.getElementById('saveSettings').addEventListener('click', ()=>{
-  state.settings.name = document.getElementById('agentName').value || state.settings.name;
-  document.getElementById('agentTitle').textContent = state.settings.name;
-  alert('Paramètres sauvegardés localement (temp).');
-  settingsPanel.style.display = 'none';
+document.getElementById('queryInput').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter' && !e.shiftKey){
+    e.preventDefault(); handleSend();
+  }
+});
+document.getElementById('clearChat').addEventListener('click', ()=>{
+  if(confirm('Réinitialiser la discussion ?')) {
+    document.getElementById('messages').innerHTML = '';
+    state.messages = [];
+  }
 });
 
-/* share copy */
-document.getElementById('copyShare').addEventListener('click', ()=> { const link = document.getElementById('shareLink'); link.select(); link.setSelectionRange(0,99999); document.execCommand('copy'); alert('Lien copié.'); });
+/* share panel toggle */
+document.getElementById('shareBtn').addEventListener('click', ()=>{
+  const p = document.getElementById('sharePanel');
+  if(p.style.display === 'block'){
+    p.style.display = 'none';
+    document.getElementById('shareBtn').textContent = 'Partager';
+  } else {
+    // generate a temporary share link (placeholder)
+    const link = 'https://example.local/agent/' + Math.random().toString(36).slice(2,8);
+    document.getElementById('shareLink').value = link;
+    p.style.display = 'block';
+    document.getElementById('shareBtn').textContent = 'Fermer';
+  }
+});
+document.getElementById('closeShare').addEventListener('click', ()=>{
+  document.getElementById('sharePanel').style.display = 'none';
+  document.getElementById('shareBtn').textContent = 'Partager';
+});
+document.getElementById('copyShare').addEventListener('click', ()=>{
+  const link = document.getElementById('shareLink');
+  link.select(); link.setSelectionRange(0,99999);
+  document.execCommand('copy');
+  alert('Lien copié.');
+});
 
-/* expose for debug */
-window.miniIA = { state, addResource, retrieveAnswer, renderResources };
+/* feedback block handlers */
+document.querySelectorAll('#ratingRow .rating-star').forEach(el=>{
+  el.addEventListener('click', (ev)=>{
+    const v = parseInt(el.dataset.v,10);
+    document.querySelectorAll('#ratingRow .rating-star').forEach(s=>s.classList.toggle('sel', parseInt(s.dataset.v,10) <= v));
+    el.dataset.selected = v;
+  });
+});
+document.getElementById('saveFeedbackRes').addEventListener('click', ()=>{
+  const ratingEl = Array.from(document.querySelectorAll('#ratingRow .rating-star')).find(s=>s.classList.contains('sel'));
+  const rating = ratingEl ? parseInt(ratingEl.dataset.v,10) : null;
+  const content = document.getElementById('feedbackNewResource').value.trim();
+  if(!rating && !content){
+    if(!confirm('Vous n\'avez pas donné de note ni ajouté de ressource. Continuer ?')) return;
+  }
+  if(content){
+    addResource({type:'note', title:'Feedback resource', category:'Other', rawText:content, meta:{via:'feedback'}});
+  }
+  closeFeedbackBlock();
+  alert('Merci pour votre feedback !');
+});
+document.getElementById('cancelFeedback').addEventListener('click', ()=>closeFeedbackBlock());
+
+/* initial sample resources to show usage */
+addResource({type:'note', title:'Guide sécurité', category:'Help', rawText:
+`Pour utiliser l'extincteur : tirer la goupille, viser la base du feu et pulvériser en balayant. Ne pas utiliser sur équipements électriques sous tension sans protection.` , meta:{}});
+addResource({type:'note', title:'Procédure backup', category:'Process', rawText:
+`La procédure de backup se fait quotidiennement à 02:00. Les étapes : stop services, dump base, compresser, chiffrer, envoyer sur l'archive.` , meta:{}});
+
+/* helper: escape on paste of long text? not needed */
+
+/* small UX: clicking on messages' feedback should open the feedback panel automatically */
+document.getElementById('messages').addEventListener('click', (e)=>{
+  const a = e.target.closest('.link-small');
+  if(!a) return;
+  const act = a.dataset.action;
+  if(act === 'feedback') openFeedbackBlock();
+  if(act === 'transfer') transferToHuman();
+});
+
+/* expose some debug on window for dev */
+window.miniIA = {
+  state, addResource, retrieveAnswer, renderResources
+};
 
 </script>
 </body>
